@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Engironment variables
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+dist/
+
+# Testing
+coverage/
+
+# macOS
+.DS_Store
