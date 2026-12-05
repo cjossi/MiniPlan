@@ -1,3 +1,4 @@
+// -----employeeService.test.js-----
 import test from  "node:test";
 import assert from "node:assert/strict";
 
@@ -6,7 +7,8 @@ import {
     getActiveEmployees,
     getFullTimeEmployees,
     getTotalActiveHours,
-    getEmployeeById
+    getEmployeeById,
+    getInactiveEmployees
 } from "../src/services/employeeService.js"
 
 test("return all five employees", () => {
@@ -28,6 +30,18 @@ test("return only active employees", () => {
         activeEmployees.every(employee => employee.active),
         true
     );
+});
+
+test("returns only inactive employees", () => {
+    const inactiveEmployees = getInactiveEmployees();
+
+    assert.strictEqual(inactiveEmployees.length, 1);
+
+    assert.ok(
+        inactiveEmployees.every(employee => employee.active === false)
+    );
+
+    assert.strictEqual(inactiveEmployees[0].name, "Oliver");
 });
 
 test("return Alice and Charlotte as full-time employees", () => {

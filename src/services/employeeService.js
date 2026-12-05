@@ -5,12 +5,19 @@ import { employees } from "../data/employees.js";
 
 // Get all employees
 export function getAllEmployees() {
-    return employees.map(employee => employee);
+    return [...employees];
 }
 
 // Get all active employees
 export function getActiveEmployees() {
     return employees.filter(employee => employee.active);
+}
+
+// Get all inactive employees
+export function getInactiveEmployees() {
+    return employees.filter(
+        employee => employee.active === false
+    );
 }
 
 // Get all full-time employees (40 hours)
