@@ -1,5 +1,5 @@
 // -----employeeService.test.js-----
-import test from  "node:test";
+import test, { afterEach } from  "node:test";
 import assert from "node:assert/strict";
 
 import {
@@ -8,8 +8,40 @@ import {
     getFullTimeEmployees,
     getTotalActiveHours,
     getEmployeeById,
-    getInactiveEmployees
-} from "../src/services/employeeService.js"
+    getInactiveEmployees,
+    createEmployee
+} from "../src/services/employeeService.js";
+
+import { employees } from "../src/data/employees.js";
+
+const initialEmployees = structuredClone(employees);
+
+afterEach(() => {
+    employees.splice(
+        0,
+        employees.length,
+        ...structuredClone(initialEmployees)
+    )
+});
+
+test("create and store a new employee", () => {
+    const employee = createEmployee("Emma", 32, true);
+
+    const employeeEmma = {
+        id: 6,
+        name: "Emma",
+        weeklyHours: 32,
+        active: true
+    };
+
+    assert.deepStrictEqual(employee, employeeEmma);
+
+    assert.strictEqual(employees.length, 6);
+
+    assert.deepStrictEqual(getEmployeeById(6), employeeEmma);
+
+});
+
 
 test("return all five employees", () => {
     const employees = getAllEmployees();
@@ -68,3 +100,4 @@ test("return undefined for an unknown ID", () => {
 
     assert.strictEqual(employee, undefined)
 });
+

@@ -39,3 +39,28 @@ export function getTotalActiveHours() {
 export function getEmployeeById(id) {
     return employees.find(employee => employee.id === id);
 }
+
+// Create an employee
+export function createEmployee(name, weeklyHours, active) {
+    // Generate unique id
+    // Check greatest id on the table
+    const ids = employees.map(employee => employee.id);
+
+    let newId;
+
+    // Check if id is empty
+    if(ids.length < 1) {
+        newId = 1;
+    } else {
+        newId = Math.max(...ids) + 1;
+    }
+
+    // Create new employee
+    const newEmployee = {id: newId, name, weeklyHours, active};
+
+    // Add the object to the table "employees"
+    employees.push(newEmployee);
+
+    // Return the created object
+    return newEmployee
+}

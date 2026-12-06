@@ -9,11 +9,16 @@ import {
     getInactiveEmployees,
     getFullTimeEmployees,
     getTotalActiveHours,
-    getEmployeeById
+    getEmployeeById,
+    createEmployee
 } from "./services/employeeService.js";
 
 const app = express();
 
+app.use(express.json());
+
+
+// -----GET-----
 app.get("/", (req, res) => {
     res.send("Welcome to MiniPlan!");
 });
@@ -84,6 +89,45 @@ app.get("/api/employees/:id", (req, res) => {
         });
     }
     res.json({ employee });
+});
+
+
+// -----POST-----
+app.post("/api/employees", (req, res) => {
+    if (
+        typeof req.body !== "object"  ||
+        req.body === null ||
+        Array.isArray(req.body)
+    ) {
+        return res.status(400).json({
+            error: "Invalid request body."
+        });
+    }
+    const { name, weeklyHours, active } = req.body;
+
+    // Checks
+    if (typeof name !== "string" || name.trim() === "") {
+        return res.status(400).json({
+            error: "Name is not defined."
+        });
+    }
+
+    if (!Number.isInteger(weeklyHours) || 
+        (weeklyHours < 1 || weeklyHours > 40)) {
+        return res.status(400).json({
+            error: "Weekly hours is not correct."
+        });
+    }
+
+    if (typeof active !== "boolean") {
+        return res.status(400).json({
+            error: "Active is not a boolean."
+        });
+    }
+
+    return res.status(201).json({
+        employee: createEmployee(name.trim(), weeklyHours, active)
+    });
 });
 
 export { app };
