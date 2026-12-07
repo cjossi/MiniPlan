@@ -7,7 +7,8 @@ import {
     getFullTimeEmployees,
     getTotalActiveHours,
     getEmployeeById,
-    createEmployee
+    createEmployee,
+    updateEmployee
     } from "./services/employeeService.js";
 
 // Format the employees names
@@ -57,5 +58,12 @@ printEmployeeName(999);
 
 // Create new employee
 console.log(
-    `New employee created:${createEmployee("Emma", 32, true)}`
+    "New employee created:",
+    createEmployee("Emma", 32, true)
+);
+
+// Update employee
+console.log(
+    "Employee with id 1 has been updated",
+    updateEmployee(1, { name: "alicehehehe", weeklyHours: 32, active: false })
 );

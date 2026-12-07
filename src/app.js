@@ -10,15 +10,17 @@ import {
     getFullTimeEmployees,
     getTotalActiveHours,
     getEmployeeById,
-    createEmployee
+    createEmployee,
+    updateEmployee
 } from "./services/employeeService.js";
 
 const app = express();
 
 app.use(express.json());
 
-
+// =============
 // -----GET-----
+// =============
 app.get("/", (req, res) => {
     res.send("Welcome to MiniPlan!");
 });
@@ -91,8 +93,9 @@ app.get("/api/employees/:id", (req, res) => {
     res.json({ employee });
 });
 
-
+// ==============
 // -----POST-----
+// ==============
 app.post("/api/employees", (req, res) => {
     if (
         typeof req.body !== "object"  ||
@@ -129,5 +132,89 @@ app.post("/api/employees", (req, res) => {
         employee: createEmployee(name.trim(), weeklyHours, active)
     });
 });
+
+// =================
+// ----- PATCH -----
+// =================
+app.patch("/api/employees/:id", (req, res) => {
+    // -----Checks-----
+    // Request not valid
+    if (
+        typeof req.body !== "object"  ||
+        req.body === null ||
+        Array.isArray(req.body)
+    ) {
+        return res.status(400).json({
+            error: "Invalid request body."
+        });
+    }
+
+    const id = Number(req.params.id);
+    const updates = req.body;
+
+    const allowedFields = [ "name", "weeklyHours", "active" ];
+    const keys = Object.keys(updates);
+
+    // Unknown or not allowed property
+    if (
+        keys.length === 0 ||
+        !keys.every(key => allowedFields.includes(key))
+    ) {
+        return res.status(400).json({
+            error: "Unknown or not allowed property."
+        });
+    }
+
+    const { name, weeklyHours, active } = updates;
+
+    // Id not valid
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            error: "Invalid id."
+        });
+    }
+
+    // Invalid name if given
+    if (
+        name !== undefined && 
+        (typeof name !== "string" || name.trim() === "")
+    ) {
+        return res.status(400).json({
+            error: "Invalid name format."
+        });
+    } else if (name !== undefined) {
+        updates.name = name.trim();
+    }
+
+    // Invalid hours if given
+    if (weeklyHours !== undefined && (
+            !Number.isInteger(weeklyHours) || 
+            (weeklyHours < 1 || weeklyHours > 40)
+        )) {
+        return res.status(400).json({
+            error: "Weekly hours is not correct."
+        });
+    }
+
+    // Invalid status, if given
+    if (active !== undefined && typeof active !== "boolean") {
+        return res.status(400).json({
+            error: "Active is not a boolean."
+        });
+    }
+
+    // Employee update:
+    const employee = updateEmployee(id, updates);
+
+    // Nonexistant employee
+    if (employee === undefined) {
+        return res.status(404).json({
+            error: "Employee not found."
+        });
+    }
+
+    return res.json({ employee });
+});
+
 
 export { app };

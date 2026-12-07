@@ -62,5 +62,32 @@ export function createEmployee(name, weeklyHours, active) {
     employees.push(newEmployee);
 
     // Return the created object
-    return newEmployee
+    return newEmployee;
+}
+
+// Update an employee
+export function updateEmployee(id, updates) {
+    const employee = getEmployeeById(id);
+
+    // Check if the employee exists
+    if (typeof employee === "undefined") {
+        return undefined;
+    }
+
+    // Update name
+    if (updates.name !== undefined) {
+        employee.name = updates.name;
+    }
+
+    // Update weekly hours
+    if (updates.weeklyHours !== undefined) {
+        employee.weeklyHours = updates.weeklyHours;
+    }
+
+    // Update activity
+    if (updates.active !== undefined) {
+        employee.active = updates.active;
+    }
+
+    return employee;
 }

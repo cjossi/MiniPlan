@@ -9,7 +9,8 @@ import {
     getTotalActiveHours,
     getEmployeeById,
     getInactiveEmployees,
-    createEmployee
+    createEmployee,
+    updateEmployee
 } from "../src/services/employeeService.js";
 
 import { employees } from "../src/data/employees.js";
@@ -24,6 +25,9 @@ afterEach(() => {
     )
 });
 
+// ===================
+// -----POST TEST-----
+// ===================
 test("create and store a new employee", () => {
     const employee = createEmployee("Emma", 32, true);
 
@@ -42,7 +46,9 @@ test("create and store a new employee", () => {
 
 });
 
-
+// ==================
+// -----GET TEST-----
+// ==================
 test("return all five employees", () => {
     const employees = getAllEmployees();
 
@@ -92,12 +98,71 @@ test("calculate 128 total active weekly hours", () => {
 test("find Oliver by ID", () => {
     const employee = getEmployeeById(3);
 
-    assert.strictEqual(employee.name, "Oliver")
+    assert.strictEqual(employee.name, "Oliver");
 });
 
 test("return undefined for an unknown ID", () => {
     const employee = getEmployeeById(999);
 
-    assert.strictEqual(employee, undefined)
+    assert.strictEqual(employee, undefined);
 });
 
+// ====================
+// -----PATCH TEST-----
+// ====================
+test("update employee weekly hours", () => {
+    const employee = updateEmployee(1, { weeklyHours: 32 });
+    const dataEmployee = getEmployeeById(1);
+
+    assert.deepStrictEqual(employee, dataEmployee);
+
+    assert.deepStrictEqual(
+        employee, 
+        { id: 1, name: "Alice", weeklyHours: 32, active: true }
+    );
+});
+
+test("deactivate employee", () => {
+    const employee = updateEmployee(1, { active: false });
+    const dataEmployee = getEmployeeById(1);
+
+    assert.deepStrictEqual(employee, dataEmployee);
+
+    assert.deepStrictEqual(
+        employee,
+        { id: 1, name: "Alice", weeklyHours: 40, active: false }
+    );
+});
+
+test("update multiple fields for one employee", () => {
+    const employee = updateEmployee(
+        1, 
+        { name: "Victoria", weeklyHours: 13, active: false }
+    );
+    const dataEmployee = getEmployeeById(1);
+
+    assert.deepStrictEqual(employee, dataEmployee);
+
+    assert.deepStrictEqual(
+        employee,
+        { id: 1, name: "Victoria", weeklyHours: 13, active: false }
+    );
+});
+
+test("preserve unchanged fields", () => {
+    const employee = updateEmployee(1, { name: "Victoria" });
+    const dataEmployee = getEmployeeById(1);
+
+    assert.deepStrictEqual(employee, dataEmployee);
+
+    assert.deepStrictEqual(
+        employee,
+        { id: 1, name: "Victoria", weeklyHours: 40, active: true }
+    );
+});
+
+test("handle unknown employee", () => {
+    const employee = updateEmployee(999, { active: false });
+
+    assert.strictEqual(employee, undefined);
+});
