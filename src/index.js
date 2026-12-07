@@ -8,7 +8,8 @@ import {
     getTotalActiveHours,
     getEmployeeById,
     createEmployee,
-    updateEmployee
+    updateEmployee,
+    deleteEmployee
     } from "./services/employeeService.js";
 
 // Format the employees names
@@ -66,4 +67,10 @@ console.log(
 console.log(
     "Employee with id 1 has been updated",
     updateEmployee(1, { name: "alicehehehe", weeklyHours: 32, active: false })
+);
+
+// Delete employee
+console.log(
+    "Employee with id 1 has been deleted",
+    deleteEmployee(1)
 );

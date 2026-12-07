@@ -91,3 +91,19 @@ export function updateEmployee(id, updates) {
 
     return employee;
 }
+
+// Delete an employee
+export function deleteEmployee(id) {
+    // Find the index of the employee
+    const employeeIndex = employees.findIndex(employee => employee.id === id);
+
+    // Check if the employee exists
+    if (employeeIndex === -1) {
+        return false;
+    }
+
+    // Delete the employee
+    employees.splice(employeeIndex, 1);
+
+    return true;
+}

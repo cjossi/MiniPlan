@@ -10,7 +10,8 @@ import {
     getEmployeeById,
     getInactiveEmployees,
     createEmployee,
-    updateEmployee
+    updateEmployee,
+    deleteEmployee
 } from "../src/services/employeeService.js";
 
 import { employees } from "../src/data/employees.js";
@@ -25,9 +26,9 @@ afterEach(() => {
     )
 });
 
-// ===================
-// -----POST TEST-----
-// ===================
+// =====================
+// ----- POST TEST -----
+// =====================
 test("create and store a new employee", () => {
     const employee = createEmployee("Emma", 32, true);
 
@@ -107,9 +108,9 @@ test("return undefined for an unknown ID", () => {
     assert.strictEqual(employee, undefined);
 });
 
-// ====================
-// -----PATCH TEST-----
-// ====================
+// ======================
+// ----- PATCH TEST -----
+// ======================
 test("update employee weekly hours", () => {
     const employee = updateEmployee(1, { weeklyHours: 32 });
     const dataEmployee = getEmployeeById(1);
@@ -117,7 +118,7 @@ test("update employee weekly hours", () => {
     assert.deepStrictEqual(employee, dataEmployee);
 
     assert.deepStrictEqual(
-        employee, 
+        employee,
         { id: 1, name: "Alice", weeklyHours: 32, active: true }
     );
 });
@@ -136,7 +137,7 @@ test("deactivate employee", () => {
 
 test("update multiple fields for one employee", () => {
     const employee = updateEmployee(
-        1, 
+        1,
         { name: "Victoria", weeklyHours: 13, active: false }
     );
     const dataEmployee = getEmployeeById(1);
@@ -165,4 +166,47 @@ test("handle unknown employee", () => {
     const employee = updateEmployee(999, { active: false });
 
     assert.strictEqual(employee, undefined);
+});
+
+
+// ======================
+// -----DELETE TEST -----
+// ======================
+
+test("delete an existing employee", () => {
+    // Return true
+    assert.strictEqual(deleteEmployee(3), true);
+
+    // Only 4 employees remains
+    assert.strictEqual(employees.length, 4);
+});
+
+test("remove employee from storage", () => {
+    const isDeleted = deleteEmployee(3);
+
+    assert.strictEqual(isDeleted, true);
+
+    // Deleted from storage
+    assert.strictEqual(getEmployeeById(3), undefined);
+
+    // Correct id remains
+    const listId = employees.map(employee => employee.id);
+    
+    assert.deepStrictEqual(listId, [ 1, 2, 4, 5 ]);
+});
+
+test("handle unknown employee deletion", () => {
+    const isDeleted = deleteEmployee(999);
+
+    assert.strictEqual(isDeleted, false);
+
+    assert.strictEqual(employees.length, 5);
+});
+
+test("preserve employees when deletion fails", () => {
+    const employeesBeforeDeletion = structuredClone(employees);
+    const isDeleted = deleteEmployee(99);
+
+    assert.strictEqual(isDeleted, false);
+    assert.deepStrictEqual(employees, employeesBeforeDeletion);
 });

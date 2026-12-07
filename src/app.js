@@ -11,16 +11,17 @@ import {
     getTotalActiveHours,
     getEmployeeById,
     createEmployee,
-    updateEmployee
+    updateEmployee,
+    deleteEmployee
 } from "./services/employeeService.js";
 
 const app = express();
 
 app.use(express.json());
 
-// =============
-// -----GET-----
-// =============
+// ===============
+// ----- GET -----
+// ===============
 app.get("/", (req, res) => {
     res.send("Welcome to MiniPlan!");
 });
@@ -93,9 +94,9 @@ app.get("/api/employees/:id", (req, res) => {
     res.json({ employee });
 });
 
-// ==============
-// -----POST-----
-// ==============
+// ================
+// ----- POST -----
+// ================
 app.post("/api/employees", (req, res) => {
     if (
         typeof req.body !== "object"  ||
@@ -115,7 +116,7 @@ app.post("/api/employees", (req, res) => {
         });
     }
 
-    if (!Number.isInteger(weeklyHours) || 
+    if (!Number.isInteger(weeklyHours) ||
         (weeklyHours < 1 || weeklyHours > 40)) {
         return res.status(400).json({
             error: "Weekly hours is not correct."
@@ -140,7 +141,7 @@ app.patch("/api/employees/:id", (req, res) => {
     // -----Checks-----
     // Request not valid
     if (
-        typeof req.body !== "object"  ||
+        typeof req.body !== "object" ||
         req.body === null ||
         Array.isArray(req.body)
     ) {
@@ -176,7 +177,7 @@ app.patch("/api/employees/:id", (req, res) => {
 
     // Invalid name if given
     if (
-        name !== undefined && 
+        name !== undefined &&
         (typeof name !== "string" || name.trim() === "")
     ) {
         return res.status(400).json({
@@ -188,7 +189,7 @@ app.patch("/api/employees/:id", (req, res) => {
 
     // Invalid hours if given
     if (weeklyHours !== undefined && (
-            !Number.isInteger(weeklyHours) || 
+            !Number.isInteger(weeklyHours) ||
             (weeklyHours < 1 || weeklyHours > 40)
         )) {
         return res.status(400).json({
@@ -216,5 +217,28 @@ app.patch("/api/employees/:id", (req, res) => {
     return res.json({ employee });
 });
 
+// ==================
+// ----- DELETE -----
+// ==================
+app.delete("/api/employees/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    // Id not valid
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            error: "Invalid id."
+        });
+    }
+
+    const isDeleted = deleteEmployee(id);
+
+    if (isDeleted === false) {
+        return res.status(404).json({
+            error: "Employee not found."
+        });
+    }
+
+    return res.status(204).end();
+});
 
 export { app };
